@@ -1,0 +1,82 @@
+-- AUTO GK CATCH - BLUE LOCK RIVALS
+
+getgenv().AutoGK = false
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- chỉnh khoảng bắt cho GK
+local GK_CATCH_DISTANCE = 18
+
+-- AUTO GK LOGIC
+RunService.Heartbeat:Connect(function()
+    if not getgenv().AutoGK then return end
+    if not LocalPlayer.Character then return end
+
+    local char = LocalPlayer.Character
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local hum = char:FindFirstChild("Humanoid")
+    if not hrp or not hum then return end
+
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and v.Name:lower():find("ball") then
+            local dist = (hrp.Position - v.Position).Magnitude
+
+            if dist <= GK_CATCH_DISTANCE then
+                -- nhảy bắt bóng trên cao
+                hum.Jump = true
+                hrp.CFrame = CFrame.new(
+                    hrp.Position,
+                    v.Position
+                )
+            end
+        end
+    end
+end)
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "GKAutoGUI"
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 220, 0, 130)
+Frame.Position = UDim2.new(0.05, 0, 0.4, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.Active = true
+Frame.Draggable = true
+
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "🧤 GK Auto Catch"
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+local Button = Instance.new("TextButton", Frame)
+Button.Size = UDim2.new(0.8, 0, 0, 45)
+Button.Position = UDim2.new(0.1, 0, 0.5, 0)
+Button.Text = "OFF"
+Button.Font = Enum.Font.GothamBold
+Button.TextSize = 16
+Button.TextColor3 = Color3.new(1,1,1)
+Button.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+
+Instance.new("UICorner", Button).CornerRadius = UDim.new(0, 10)
+
+Button.MouseButton1Click:Connect(function()
+    getgenv().AutoGK = not getgenv().AutoGK
+
+    if getgenv().AutoGK then
+        Button.Text = "ON"
+        Button.BackgroundColor3 = Color3.fromRGB(0, 160, 0)
+    else
+        Button.Text = "OFF"
+        Button.BackgroundColor3 = Color3.fromRGB(160, 0, 0)
+    end
+end)
+
+print("🧤 GK Auto Catch Loaded")
