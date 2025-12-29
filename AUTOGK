@@ -1,0 +1,33 @@
+-- AUTO BẮT BÓNG - BLUE LOCK RIVALS
+-- Bật / tắt: true / false
+
+getgenv().AutoCatch = true
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- khoảng cách để auto bắt
+local CATCH_DISTANCE = 12
+
+RunService.Heartbeat:Connect(function()
+    if not getgenv().AutoCatch then return end
+    if not LocalPlayer.Character then return end
+
+    local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    for _, v in pairs(workspace:GetDescendants()) do
+        -- tìm bóng (tên có thể cần chỉnh tùy map)
+        if v:IsA("BasePart") and v.Name:lower():find("ball") then
+            local dist = (hrp.Position - v.Position).Magnitude
+            if dist <= CATCH_DISTANCE then
+                -- dịch chuyển sát bóng để bắt
+                hrp.CFrame = v.CFrame * CFrame.new(0, 0, -1)
+                task.wait(0.05)
+            end
+        end
+    end
+end)
+
+print("✅ Auto Catch Blue Lock Rivals: ON")
